@@ -91,6 +91,9 @@ def on_batch(state, batch):
         nonlocal cash_left
         amount = int(frac * state.equity)
         amount = min(amount, state.weight_room(sym), cash_left)
+        impact = state.impact_bps(sym, amount)
+        if impact is not None and impact > 60:
+            return  # pool too thin: impact would eat the expected bounce
         if amount >= 1_000_000:  # min notional: 1 USDC in quote units
             buys.append(
                 {
